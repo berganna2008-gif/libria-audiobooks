@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171713">
+<title>Libria — книги, которые звучат</title>
+<style>
+:root {
+  --bg:#171713; --panel:#22221d; --gold:#c9a875;
+  --text:#f2eee6; --muted:#a9a397; --line:#39372f;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif;
+}
+header {
+  padding:25px 20px 18px; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.logo { font-size:29px; font-weight:750; letter-spacing:-1.5px; }
+.logo span { color:var(--gold); }
+header small { color:var(--muted); font-size:11px; }
+main { max-width:760px; margin:auto; padding:24px 18px 150px; }
+h1 { font-size:27px; margin:8px 0; }
+.subtitle { color:var(--muted); font-size:14px; line-height:1.6; }
+.section { margin-top:30px; }
+.section-title { font-size:19px; font-weight:650; margin-bottom:15px; }
+.upload {
+  display:block; text-align:center; padding:24px 15px;
+  border:1px dashed var(--gold); border-radius:17px;
+  background:#24231d; cursor:pointer; color:var(--text);
+}
+.upload strong { display:block; margin:9px 0 5px; }
+.upload small { color:var(--muted); }
+.upload input { display:none; }
+.book {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:15px; padding:15px; display:flex;
+  gap:14px; align-items:center; margin-top:12px;
+}
+.cover {
+  width:58px; height:78px; border-radius:7px;
+  background:linear-gradient(145deg,#68543b,#29251d);
+  display:grid; place-items:center; font-size:25px;
+  flex-shrink:0;
+}
+.book-info { min-width:0; flex:1; }
+.book-info strong { display:block; overflow-wrap:anywhere; }
+.book-info small { color:var(--muted); display:block; margin-top:5px; }
+button,select,input[type=range] { font:inherit; }
+button {
+  border:1px solid var(--line); border-radius:12px;
+  background:#302e26; color:var(--text);
+  padding:12px 15px; cursor:pointer;
+}
+button.primary { background:var(--gold); color:#201b12; border:0; font-weight:700; }
+button:disabled { opacity:.4; cursor:not-allowed; }
+.player {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:20px; padding:19px;
+}
+.now { color:var(--gold); font-size:12px; letter-spacing:1px; }
+#currentTitle { font-size:20px; font-weight:650; margin:10px 0; overflow-wrap:anywhere; }
+#status { color:var(--muted); font-size:13px; min-height:20px; }
+.progress { width:100%; height:5px; background:#454239; border-radius:8px; margin:18px 0; overflow:hidden; }
+#progressFill { width:0%; height:100%; background:var(--gold); transition:width .2s; }
+.controls { display:flex; justify-content:center; gap:12px; margin:17px 0; }
+.controls button { min-width:55px; font-size:20px; }
+.controls .primary { min-width:75px; font-size:22px; }
+.setting { margin-top:19px; }
+.setting label { display:block; font-size:14px; margin-bottom:9px; }
+select {
+  width:100%; background:#302e26; color:var(--text);
+  border:1px solid var(--line); padding:12px; border-radius:10px;
+}
+input[type=range] { width:100%; accent-color:var(--gold); }
+.setting small { color:var(--muted); }
+.empty { color:var(--muted); font-size:14px; padding:18px 0; }
+#readerText {
+  margin-top:18px; padding:17px; border-radius:13px;
+  background:#1d1d18; color:#d9d2c6; line-height:1.8;
+  max-height:230px; overflow:auto; white-space:pre-wrap;
+  font-size:14px;
+}
+footer {
+  position:fixed; bottom:0; left:0; right:0;
+  background:#1d1c18; border-top:1px solid var(--line);
+  display:flex; justify-content:space-around;
+  padding:13px 5px calc(13px + env(safe-area-inset-bottom));
+}
+footer button { background:transparent; border:0; color:var(--muted); font-size:12px; }
+footer button span { display:block; font-size:20px; margin-bottom:4px; }
+footer button.active { color:var(--gold); }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">libria<span>.</span></div>
+    <small>КНИГИ, КОТОРЫЕ ЗВУЧАТ</small>
+  </div>
+  <div>🎧</div>
+</header>
+
+<main>
+  <h1>Твоя книжная вселенная</h1>
+  <p class="subtitle">Открывай книги, выбирай голос и слушай в своём ритме.</p>
+
+  <section class="section" id="library">
+    <div class="section-title">Моя библиотека</div>
+    <label class="upload">
+      <div style="font-size:28px">＋</div>
+      <strong>Добавить книгу</strong>
+      <small>Выбери текстовый файл TXT</small>
+      <input id="fileInput" type="file" accept=".txt,.md,text/plain">
+    </label>
+    <div id="bookList">
+      <div class="empty">Твоя библиотека пока пуста. Добавь первую книгу.</div>
+    </div>
+  </section>
+
+  <section class="section" id="listen">
+    <div class="section-title">Аудиоплеер</div>
+    <div class="player">
+      <div class="now">СЕЙЧАС ЧИТАЕТСЯ</div>
+      <div id="currentTitle">Книга не выбрана</div>
+      <div id="status">Добавь книгу, чтобы начать прослушивание.</div>
+      <div class="progress"><div id="progressFill"></div></div>
+      <div class="controls">
+        <button id="stopBtn" title="Остановить">■</button>
+        <button id="playBtn" class="primary" title="Воспроизвести">▶</button>
+        <button id="pauseBtn" title="Пауза">Ⅱ</button>
+      </div>
+      <div class="setting">
+        <label for="voiceSelect">Голос озвучивания</label>
+        <select id="voiceSelect">
+          <option value="">Загрузка голосов...</option>
+        </select>
+      </div>
+      <div class="setting">
+        <label for="speed">Скорость: <strong id="speedValue">1.0×</strong></label>
+        <input id="speed" type="range" min="0.6" max="1.8" value="1" step="0.1">
+        <small>Медленнее ← → Быстрее</small>
+      </div>
+    </div>
+    <div id="readerText" class="hidden"></div>
+  </section>
+</main>
+
+<footer>
+  <button class="active" onclick="goTo('library',this)"><span>▤</span>Библиотека</button>
+  <button onclick="goTo('listen',this)"><span>♫</span>Слушать</button>
+  <button onclick="showSettings()"><span>⚙</span>Настройки</button>
+</footer>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const bookList = document.getElementById('bookList');
+const currentTitle = document.getElementById('currentTitle');
+const statusText = document.getElementById('status');
+const readerText = document.getElementById('readerText');
+const voiceSelect = document.getElementById('voiceSelect');
+const speed = document.getElementById('speed');
+const speedValue = document.getElementById('speedValue');
+const progressFill = document.getElementById('progressFill');
+
+let books = [];
+let selectedBook = null;
+let chunks = [];
+let chunkIndex = 0;
+let paused = false;
+let runId = 0;
+
+function loadVoices() {
+  if (!('speechSynthesis' in window)) {
+    voiceSelect.innerHTML = '<option>Озвучка не поддерживается браузером</option>';
+    return;
+  }
+  const voices = speechSynthesis.getVoices();
+  const russian = voices.filter(v => v.lang.toLowerCase().startsWith('ru'));
+  voiceSelect.innerHTML = '';
+  if (!russian.length) {
+    voiceSelect.innerHTML = '<option value="">Русские голоса не найдены</option>';
+    statusText.textContent = 'В браузере пока нет доступного русского голоса.';
+    return;
+  }
+  russian.forEach((v,i) => {
+    const option = document.createElement('option');
+    option.value = String(i);
+    option.textContent = v.name + ' — ' + v.lang;
+    voiceSelect.appendChild(option);
+  });
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+fileInput.addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    alert('Файл слишком большой. Максимальный размер — 5 МБ.');
+    return;
+  }
+  const text = await file.text();
+  if (!text.trim()) {
+    alert('В этом файле нет текста.');
+    return;
+  }
+  const book = {
+    id: Date.now(),
+    name: file.name.replace(/\.(txt|md)$/i,''),
+    text
+  };
+  books.push(book);
+  renderBooks();
+  selectBook(book.id);
+  fileInput.value = '';
+});
+
+function renderBooks() {
+  bookList.innerHTML = '';
+  if (!books.length) {
+    bookList.innerHTML = '<div class="empty">Твоя библиотека пока пуста.</div>';
+    return;
+  }
+  books.forEach(book => {
+    const item = document.createElement('div');
+    item.className = 'book';
+    const cover = document.createElement('div');
+    cover.className = 'cover';
+    cover.textContent = '📖';
+    const info = document.createElement('div');
+    info.className = 'book-info';
+    const name = document.createElement('strong');
+    name.textContent = book.name;
+    const detail = document.createElement('small');
+    detail.textContent = Math.ceil(book.text.length / 1000) + ' тыс. знаков примерно';
+    info.append(name,detail);
+    const open = document.createElement('button');
+    open.textContent = 'Открыть';
+    open.onclick = () => selectBook(book.id);
+    item.append(cover,info,open);
+    bookList.appendChild(item);
+  });
+}
+
+function selectBook(id) {
+  stopReading();
+  selectedBook = books.find(b => b.id === id);
+  if (!selectedBook) return;
+  currentTitle.textContent = selectedBook.name;
+  statusText.textContent = 'Книга готова к прослушиванию.';
+  readerText.textContent = selectedBook.text.slice(0,5000);
+  readerText.classList.remove('hidden');
+  chunks = selectedBook.text.match(/[^.!?…\n]+[.!?…\n]*/g) || [selectedBook.text];
+  chunks = chunks.map(s => s.trim()).filter(Boolean);
+  chunkIndex = 0;
+  progressFill.style.width = '0%';
+  goTo('listen');
+}
+
+function speakNext(id) {
+  if (id !== runId || paused || !selectedBook) return;
+  if (chunkIndex >= chunks.length) {
+    statusText.textContent = 'Книга дочитана.';
+    progressFill.style.width = '100%';
+    return;
+  }
+  const part = chunks[chunkIndex];
+  const utterance = new SpeechSynthesisUtterance(part);
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('ru'));
+  const chosen = voices[Number(voiceSelect.value)];
+  if (chosen) utterance.voice = chosen;
+  utterance.lang = chosen ? chosen.lang : 'ru-RU';
+  utterance.rate = Number(speed.value);
+  utterance.onend = () => {
+    if (id !== runId) return;
+    chunkIndex++;
+    progressFill.style.width = (chunkIndex / chunks.length * 100) + '%';
+    speakNext(id);
+  };
+  utterance.onerror = event => {
+    if (id === runId && event.error !== 'canceled') {
+      statusText.textContent = 'Не удалось продолжить озвучивание.';
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function startReading() {
+  if (!selectedBook) {
+    statusText.textContent = 'Сначала добавь и открой книгу.';
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    statusText.textContent = 'Этот браузер не поддерживает озвучивание.';
+    return;
+  }
+  if (paused && speechSynthesis.paused) {
+    paused = false;
+    speechSynthesis.resume();
+    statusText.textContent = 'Воспроизведение продолжается.';
+    return;
+  }
+  if (chunkIndex >= chunks.length) chunkIndex = 0;
+  speechSynthesis.cancel();
+  paused = false;
+  const id = ++runId;
+  statusText.textContent = 'Идёт озвучивание…';
+  speakNext(id);
+}
+
+function pauseReading() {
+  if (!('speechSynthesis' in window) || !selectedBook) return;
+  speechSynthesis.pause();
+  paused = true;
+  statusText.textContent = 'Пауза.';
+}
+function stopReading() {
+  runId++;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  paused = false;
+  chunkIndex = 0;
+  progressFill.style.width = '0%';
+  if (selectedBook) statusText.textContent = 'Воспроизведение остановлено.';
+}
+
+document.getElementById('playBtn').onclick = startReading;
+document.getElementById('pauseBtn').onclick = pauseReading;
+document.getElementById('stopBtn').onclick = stopReading;
+speed.oninput = () => {
+  speedValue.textContent = Number(speed.value).toFixed(1) + '×';
+};
+
+function goTo(id,button) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('footer button').forEach(b => b.classList.remove('active'));
+  if (button) button.classList.add('active');
+}
+function showSettings() {
+  alert('Настройки голоса и скорости находятся в разделе «Слушать».');
+}
+</script>
+</body>
+</html>
