@@ -1,350 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171713">
-<title>Libria — книги, которые звучат</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111019">
+<title>Libria — библиотека и аудиоплеер</title>
 <style>
-:root {
-  --bg:#171713; --panel:#22221d; --gold:#c9a875;
-  --text:#f2eee6; --muted:#a9a397; --line:#39372f;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:system-ui,-apple-system,sans-serif;
-}
-header {
-  padding:25px 20px 18px; border-bottom:1px solid var(--line);
-  display:flex; justify-content:space-between; align-items:center;
-}
-.logo { font-size:29px; font-weight:750; letter-spacing:-1.5px; }
-.logo span { color:var(--gold); }
-header small { color:var(--muted); font-size:11px; }
-main { max-width:760px; margin:auto; padding:24px 18px 150px; }
-h1 { font-size:27px; margin:8px 0; }
-.subtitle { color:var(--muted); font-size:14px; line-height:1.6; }
-.section { margin-top:30px; }
-.section-title { font-size:19px; font-weight:650; margin-bottom:15px; }
-.upload {
-  display:block; text-align:center; padding:24px 15px;
-  border:1px dashed var(--gold); border-radius:17px;
-  background:#24231d; cursor:pointer; color:var(--text);
-}
-.upload strong { display:block; margin:9px 0 5px; }
-.upload small { color:var(--muted); }
-.upload input { display:none; }
-.book {
-  background:var(--panel); border:1px solid var(--line);
-  border-radius:15px; padding:15px; display:flex;
-  gap:14px; align-items:center; margin-top:12px;
-}
-.cover {
-  width:58px; height:78px; border-radius:7px;
-  background:linear-gradient(145deg,#68543b,#29251d);
-  display:grid; place-items:center; font-size:25px;
-  flex-shrink:0;
-}
-.book-info { min-width:0; flex:1; }
-.book-info strong { display:block; overflow-wrap:anywhere; }
-.book-info small { color:var(--muted); display:block; margin-top:5px; }
-button,select,input[type=range] { font:inherit; }
-button {
-  border:1px solid var(--line); border-radius:12px;
-  background:#302e26; color:var(--text);
-  padding:12px 15px; cursor:pointer;
-}
-button.primary { background:var(--gold); color:#201b12; border:0; font-weight:700; }
-button:disabled { opacity:.4; cursor:not-allowed; }
-.player {
-  background:var(--panel); border:1px solid var(--line);
-  border-radius:20px; padding:19px;
-}
-.now { color:var(--gold); font-size:12px; letter-spacing:1px; }
-#currentTitle { font-size:20px; font-weight:650; margin:10px 0; overflow-wrap:anywhere; }
-#status { color:var(--muted); font-size:13px; min-height:20px; }
-.progress { width:100%; height:5px; background:#454239; border-radius:8px; margin:18px 0; overflow:hidden; }
-#progressFill { width:0%; height:100%; background:var(--gold); transition:width .2s; }
-.controls { display:flex; justify-content:center; gap:12px; margin:17px 0; }
-.controls button { min-width:55px; font-size:20px; }
-.controls .primary { min-width:75px; font-size:22px; }
-.setting { margin-top:19px; }
-.setting label { display:block; font-size:14px; margin-bottom:9px; }
-select {
-  width:100%; background:#302e26; color:var(--text);
-  border:1px solid var(--line); padding:12px; border-radius:10px;
-}
-input[type=range] { width:100%; accent-color:var(--gold); }
-.setting small { color:var(--muted); }
-.empty { color:var(--muted); font-size:14px; padding:18px 0; }
-#readerText {
-  margin-top:18px; padding:17px; border-radius:13px;
-  background:#1d1d18; color:#d9d2c6; line-height:1.8;
-  max-height:230px; overflow:auto; white-space:pre-wrap;
-  font-size:14px;
-}
-footer {
-  position:fixed; bottom:0; left:0; right:0;
-  background:#1d1c18; border-top:1px solid var(--line);
-  display:flex; justify-content:space-around;
-  padding:13px 5px calc(13px + env(safe-area-inset-bottom));
-}
-footer button { background:transparent; border:0; color:var(--muted); font-size:12px; }
-footer button span { display:block; font-size:20px; margin-bottom:4px; }
-footer button.active { color:var(--gold); }
-.hidden { display:none; }
+:root{color-scheme:dark;--bg:#100f16;--panel:#1b1925;--panel2:#252231;--line:#373145;--text:#f5f1ff;--muted:#aaa3bb;--accent:#a78bfa;--accent2:#c4b5fd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1120px)/2));position:sticky;top:0;background:#100f16ed;backdrop-filter:blur(14px);z-index:4}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1px;color:var(--accent)}.tag{color:var(--muted);font-size:12px}
+main{width:min(1120px,calc(100% - 28px));margin:28px auto 60px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}.top h1{font-size:clamp(27px,5vw,38px);margin:0;line-height:1.15}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+button,.filebtn{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#171222;font:700 14px system-ui;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button.ghost{background:transparent;color:var(--muted);padding:7px}
+button:disabled{opacity:.4;cursor:not-allowed}.filebtn{display:block;text-align:center;padding:14px;background:var(--panel2);border:1px dashed var(--accent);color:var(--accent)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+input[type=range]{width:100%;accent-color:var(--accent)}select,input[type=text]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.booklist{display:grid;gap:8px;margin-top:14px}
+.bookitem{width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid transparent;padding:11px;border-radius:11px;display:flex;gap:10px;align-items:center}
+.bookitem.active{border-color:var(--accent);background:#302943}.bookicon{width:38px;height:44px;flex:none;border-radius:7px;background:#392e50;display:grid;place-items:center;color:var(--accent2);font-weight:800}
+.bookname{overflow-wrap:anywhere;font-weight:650}.bookmeta{font-size:11px;color:var(--muted)}
+.reader{min-height:300px}.readerhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.readertext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:#e4deef;max-height:390px;overflow:auto;padding:8px 2px}
+.empty{color:var(--muted);padding:38px 12px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.player{margin-top:16px}.progressrow{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.controls button{min-width:88px}
+.field{display:block;margin:14px 0 6px;font-weight:650;font-size:13px}.status{padding:10px 12px;background:var(--panel2);border-radius:10px;color:var(--muted);font-size:13px;margin-top:12px}
+.bookmark{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hidden{display:none!important}.tabs{display:flex;gap:7px;margin-top:18px;flex-wrap:wrap}.tabs button{background:var(--panel2);color:var(--muted)}.tabs button.active{background:#342b48;color:var(--accent2);outline:1px solid var(--accent)}
+.note{background:#211d2c;border:1px solid #403452;border-radius:12px;padding:12px;color:#c9bfdc;font-size:12px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar{order:2}.content{order:1}header{height:62px}.tag{display:none}.readertext{max-height:340px}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <div class="logo">libria<span>.</span></div>
-    <small>КНИГИ, КОТОРЫЕ ЗВУЧАТ</small>
-  </div>
-  <div>🎧</div>
-</header>
-
+<header><div class="logo">Libria<span style="color:#eee">.</span></div><span class="tag">ТВОЯ ЛИЧНАЯ БИБЛИОТЕКА</span></header>
 <main>
-  <h1>Твоя книжная вселенная</h1>
-  <p class="subtitle">Открывай книги, выбирай голос и слушай в своём ритме.</p>
-
-  <section class="section" id="library">
-    <div class="section-title">Моя библиотека</div>
-    <label class="upload">
-      <div style="font-size:28px">＋</div>
-      <strong>Добавить книгу</strong>
-      <small>Выбери текстовый файл TXT</small>
-      <input id="fileInput" type="file" accept=".txt,.md,text/plain">
-    </label>
-    <div id="bookList">
-      <div class="empty">Твоя библиотека пока пуста. Добавь первую книгу.</div>
+ <div class="top"><div><h1>Твоя библиотека</h1><div class="muted">Читай, слушай и возвращайся к нужному месту.</div></div><div class="row" style="flex:0 0 auto"><button class="secondary" id="settingsBtn">⚙ Настройки</button></div></div>
+ <div class="layout">
+  <aside class="sidebar">
+   <section class="panel">
+    <h2>Моя библиотека</h2>
+    <label class="filebtn" for="fileInput">＋ Добавить книгу</label>
+    <input id="fileInput" type="file" accept=".txt,.epub,.pdf,text/plain,application/pdf,application/epub+zip">
+    <div class="small" style="margin-top:9px">Поддерживаются TXT, EPUB и PDF. Файлы хранятся локально в этом браузере.</div>
+    <div class="booklist" id="bookList"><div class="empty">Пока нет книг.<br>Добавь первый файл.</div></div>
+   </section>
+   <section class="panel" style="margin-top:14px">
+    <h2>Закладки</h2><div id="bookmarkList" class="muted small">Выбери книгу, чтобы увидеть закладки.</div>
+    <button class="secondary" id="addBookmark" style="width:100%;margin-top:10px" disabled>＋ Добавить закладку</button>
+   </section>
+  </aside>
+  <section class="content">
+   <section class="panel reader">
+    <div class="readerhead"><div><div class="small">СЕЙЧАС ОТКРЫТО</div><h2 id="bookTitle" style="margin:4px 0">Ничего не выбрано</h2><div class="small" id="bookInfo">Загрузи TXT, EPUB или PDF.</div></div><button class="ghost" id="deleteBook" disabled title="Удалить книгу">Удалить</button></div>
+    <div class="tabs"><button class="active" id="readTab">Текст</button><button id="settingsTab">Озвучивание</button></div>
+    <div id="readerPane"><div id="readerText" class="empty" style="margin-top:14px">Текст книги появится здесь.</div></div>
+    <div id="voicePane" class="hidden" style="margin-top:14px">
+     <label class="field" for="voiceSelect">Голос устройства</label><select id="voiceSelect"><option>Загрузка голосов…</option></select>
+     <div class="row" style="margin-top:9px"><button class="secondary" id="testVoice">▶ Проверить голос</button><button class="secondary" id="refreshVoices">Обновить голоса</button></div>
+     <label class="field" for="rate">Скорость: <span id="rateLabel">1.0×</span></label><input id="rate" type="range" min=".7" max="1.8" step=".1" value="1">
+     <label class="field" for="pitch">Высота голоса: <span id="pitchLabel">1.0</span></label><input id="pitch" type="range" min=".7" max="1.3" step=".1" value="1">
+     <div class="note">Список и качество голосов зависят от браузера, ОС и установленных голосовых пакетов. Libria не содержит собственных голосов и не обещает наличие конкретного русского диктора.</div>
     </div>
+   </section>
+   <section class="panel player">
+    <h2>Аудиоплеер</h2>
+    <div class="progressrow"><span id="progressLabel">0%</span><span id="chunkLabel">0 / 0</span></div>
+    <input id="progress" type="range" min="0" max="1000" value="0">
+    <div class="controls"><button class="secondary" id="backBtn" disabled>− 1 мин</button><button id="playBtn" disabled>▶ Слушать</button><button class="secondary" id="pauseBtn" disabled>Ⅱ Пауза</button><button class="secondary" id="stopBtn" disabled>■ Стоп</button><button class="secondary" id="forwardBtn" disabled>+ 1 мин</button></div>
+    <div class="status" id="status" role="status">Сначала добавь книгу.</div>
+   </section>
+   <section class="panel" id="settingsPanel" style="margin-top:14px" hidden>
+    <h2>Настройки приложения</h2>
+    <label class="field" for="themeSelect">Акцентный цвет</label><select id="themeSelect"><option value="purple">Purple</option><option value="blue">Blue</option><option value="rose">Rose</option></select>
+    <label class="field" for="fontSize">Размер текста: <span id="fontLabel">16 px</span></label><input id="fontSize" type="range" min="14" max="24" value="16">
+    <p class="small">Книги и закладки сохраняются в хранилище браузера на этом устройстве. Очистка данных браузера может удалить локальную библиотеку.</p>
+   </section>
   </section>
-
-  <section class="section" id="listen">
-    <div class="section-title">Аудиоплеер</div>
-    <div class="player">
-      <div class="now">СЕЙЧАС ЧИТАЕТСЯ</div>
-      <div id="currentTitle">Книга не выбрана</div>
-      <div id="status">Добавь книгу, чтобы начать прослушивание.</div>
-      <div class="progress"><div id="progressFill"></div></div>
-      <div class="controls">
-        <button id="stopBtn" title="Остановить">■</button>
-        <button id="playBtn" class="primary" title="Воспроизвести">▶</button>
-        <button id="pauseBtn" title="Пауза">Ⅱ</button>
-      </div>
-      <div class="setting">
-        <label for="voiceSelect">Голос озвучивания</label>
-        <select id="voiceSelect">
-          <option value="">Загрузка голосов...</option>
-        </select>
-      </div>
-      <div class="setting">
-        <label for="speed">Скорость: <strong id="speedValue">1.0×</strong></label>
-        <input id="speed" type="range" min="0.6" max="1.8" value="1" step="0.1">
-        <small>Медленнее ← → Быстрее</small>
-      </div>
-    </div>
-    <div id="readerText" class="hidden"></div>
-  </section>
+ </div>
 </main>
+<footer>Libria · локальная библиотека · версия 2.0</footer>
 
-<footer>
-  <button class="active" onclick="goTo('library',this)"><span>▤</span>Библиотека</button>
-  <button onclick="goTo('listen',this)"><span>♫</span>Слушать</button>
-  <button onclick="showSettings()"><span>⚙</span>Настройки</button>
-</footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
 <script>
-const fileInput = document.getElementById('fileInput');
-const bookList = document.getElementById('bookList');
-const currentTitle = document.getElementById('currentTitle');
-const statusText = document.getElementById('status');
-const readerText = document.getElementById('readerText');
-const voiceSelect = document.getElementById('voiceSelect');
-const speed = document.getElementById('speed');
-const speedValue = document.getElementById('speedValue');
-const progressFill = document.getElementById('progressFill');
-
-let books = [];
-let selectedBook = null;
-let chunks = [];
-let chunkIndex = 0;
-let paused = false;
-let runId = 0;
-
-function loadVoices() {
-  if (!('speechSynthesis' in window)) {
-    voiceSelect.innerHTML = '<option>Озвучка не поддерживается браузером</option>';
-    return;
-  }
-  const voices = speechSynthesis.getVoices();
-  const russian = voices.filter(v => v.lang.toLowerCase().startsWith('ru'));
-  voiceSelect.innerHTML = '';
-  if (!russian.length) {
-    voiceSelect.innerHTML = '<option value="">Русские голоса не найдены</option>';
-    statusText.textContent = 'В браузере пока нет доступного русского голоса.';
-    return;
-  }
-  russian.forEach((v,i) => {
-    const option = document.createElement('option');
-    option.value = String(i);
-    option.textContent = v.name + ' — ' + v.lang;
-    voiceSelect.appendChild(option);
-  });
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const DB_NAME='LibriaDB', STORE='books';
+let db, books=[], activeBook=null, chunks=[], current=0, voices=[], playing=false, paused=false, token=0, saveTimer=null;
+const stateKey='libria-state-v2';
+function status(s){$('status').textContent=s}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function dbReq(mode,action,data){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE),req=action==='getAll'?store.getAll():action==='get'?store.get(data):action==='put'?store.put(data):store.delete(data);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function makeChunks(text){const paras=text.replace(/\r/g,'').split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];for(const p of paras){const ss=p.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/gu)||[p];let b='';for(const s0 of ss){const s=s0.trim();if(!s)continue;if(b&&(b+' '+s).length>240){out.push(b);b=s}else b+=(b?' ':'')+s}if(b)out.push(b)}return out.length?out:[text]}
+async function extractText(file){
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(ext==='txt')return await file.text();
+ if(ext==='pdf'){
+  if(!window.pdfjsLib)throw Error('Не удалось загрузить PDF.js. Проверь интернет и открой страницу снова.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let all='';
+  for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),content=await page.getTextContent();all+=content.items.map(x=>x.str).join(' ')+'\n\n'}
+  return all;
+ }
+ if(ext==='epub'){
+  if(!window.ePub)throw Error('Не удалось загрузить EPUB.js. Проверь интернет и открой страницу снова.');
+  const book=ePub(await file.arrayBuffer());await book.ready;const spine=await book.loaded.spine;let all='';
+  for(const section of spine.spineItems){try{const doc=await section.load(book.load.bind(book));const body=doc.body||doc;all+=(body.textContent||'')+'\n\n';section.unload()}catch(e){}}
+  book.destroy();return all;
+ }
+ throw Error('Этот формат пока не поддерживается. Выбери TXT, EPUB или PDF.');
 }
-if ('speechSynthesis' in window) {
-  loadVoices();
-  speechSynthesis.onvoiceschanged = loadVoices;
+async function addFile(file){
+ status('Читаю файл…');
+ try{const text=await extractText(file);if(!text.trim())throw Error('В файле не найден извлекаемый текст. Возможно, PDF состоит из сканов.');const entry={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:file.name,type:file.name.split('.').pop().toUpperCase(),text,added:Date.now(),bookmarks:[],position:0};await dbReq('readwrite','put',entry);books=await dbReq('readonly','getAll');renderBooks();await openBook(entry.id);status('Книга добавлена в библиотеку.')}catch(e){status(e.message||'Не удалось открыть книгу.')}
 }
-
-fileInput.addEventListener('change', async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 5 * 1024 * 1024) {
-    alert('Файл слишком большой. Максимальный размер — 5 МБ.');
-    return;
-  }
-  const text = await file.text();
-  if (!text.trim()) {
-    alert('В этом файле нет текста.');
-    return;
-  }
-  const book = {
-    id: Date.now(),
-    name: file.name.replace(/\.(txt|md)$/i,''),
-    text
-  };
-  books.push(book);
-  renderBooks();
-  selectBook(book.id);
-  fileInput.value = '';
-});
-
-function renderBooks() {
-  bookList.innerHTML = '';
-  if (!books.length) {
-    bookList.innerHTML = '<div class="empty">Твоя библиотека пока пуста.</div>';
-    return;
-  }
-  books.forEach(book => {
-    const item = document.createElement('div');
-    item.className = 'book';
-    const cover = document.createElement('div');
-    cover.className = 'cover';
-    cover.textContent = '📖';
-    const info = document.createElement('div');
-    info.className = 'book-info';
-    const name = document.createElement('strong');
-    name.textContent = book.name;
-    const detail = document.createElement('small');
-    detail.textContent = Math.ceil(book.text.length / 1000) + ' тыс. знаков примерно';
-    info.append(name,detail);
-    const open = document.createElement('button');
-    open.textContent = 'Открыть';
-    open.onclick = () => selectBook(book.id);
-    item.append(cover,info,open);
-    bookList.appendChild(item);
-  });
-}
-
-function selectBook(id) {
-  stopReading();
-  selectedBook = books.find(b => b.id === id);
-  if (!selectedBook) return;
-  currentTitle.textContent = selectedBook.name;
-  statusText.textContent = 'Книга готова к прослушиванию.';
-  readerText.textContent = selectedBook.text.slice(0,5000);
-  readerText.classList.remove('hidden');
-  chunks = selectedBook.text.match(/[^.!?…\n]+[.!?…\n]*/g) || [selectedBook.text];
-  chunks = chunks.map(s => s.trim()).filter(Boolean);
-  chunkIndex = 0;
-  progressFill.style.width = '0%';
-  goTo('listen');
-}
-
-function speakNext(id) {
-  if (id !== runId || paused || !selectedBook) return;
-  if (chunkIndex >= chunks.length) {
-    statusText.textContent = 'Книга дочитана.';
-    progressFill.style.width = '100%';
-    return;
-  }
-  const part = chunks[chunkIndex];
-  const utterance = new SpeechSynthesisUtterance(part);
-  const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('ru'));
-  const chosen = voices[Number(voiceSelect.value)];
-  if (chosen) utterance.voice = chosen;
-  utterance.lang = chosen ? chosen.lang : 'ru-RU';
-  utterance.rate = Number(speed.value);
-  utterance.onend = () => {
-    if (id !== runId) return;
-    chunkIndex++;
-    progressFill.style.width = (chunkIndex / chunks.length * 100) + '%';
-    speakNext(id);
-  };
-  utterance.onerror = event => {
-    if (id === runId && event.error !== 'canceled') {
-      statusText.textContent = 'Не удалось продолжить озвучивание.';
-    }
-  };
-  speechSynthesis.speak(utterance);
-}
-
-function startReading() {
-  if (!selectedBook) {
-    statusText.textContent = 'Сначала добавь и открой книгу.';
-    return;
-  }
-  if (!('speechSynthesis' in window)) {
-    statusText.textContent = 'Этот браузер не поддерживает озвучивание.';
-    return;
-  }
-  if (paused && speechSynthesis.paused) {
-    paused = false;
-    speechSynthesis.resume();
-    statusText.textContent = 'Воспроизведение продолжается.';
-    return;
-  }
-  if (chunkIndex >= chunks.length) chunkIndex = 0;
-  speechSynthesis.cancel();
-  paused = false;
-  const id = ++runId;
-  statusText.textContent = 'Идёт озвучивание…';
-  speakNext(id);
-}
-
-function pauseReading() {
-  if (!('speechSynthesis' in window) || !selectedBook) return;
-  speechSynthesis.pause();
-  paused = true;
-  statusText.textContent = 'Пауза.';
-}
-function stopReading() {
-  runId++;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  paused = false;
-  chunkIndex = 0;
-  progressFill.style.width = '0%';
-  if (selectedBook) statusText.textContent = 'Воспроизведение остановлено.';
-}
-
-document.getElementById('playBtn').onclick = startReading;
-document.getElementById('pauseBtn').onclick = pauseReading;
-document.getElementById('stopBtn').onclick = stopReading;
-speed.oninput = () => {
-  speedValue.textContent = Number(speed.value).toFixed(1) + '×';
-};
-
-function goTo(id,button) {
-  document.getElementById(id).scrollIntoView({behavior:'smooth'});
-  document.querySelectorAll('footer button').forEach(b => b.classList.remove('active'));
-  if (button) button.classList.add('active');
-}
-function showSettings() {
-  alert('Настройки голоса и скорости находятся в разделе «Слушать».');
-}
+function renderBooks(){const root=$('bookList');root.innerHTML='';if(!books.length){root.innerHTML='<div class="empty">Пока нет книг.<br>Добавь первый файл.</div>';return}books.sort((a,b)=>b.added-a.added).forEach(b=>{const el=document.createElement('button');el.className='bookitem'+(activeBook?.id===b.id?' active':'');const icon=document.createElement('span');icon.className='bookicon';icon.textContent=b.type;const wrap=document.createElement('span');wrap.style.minWidth='0';const name=document.createElement('div');name.className='bookname';name.textContent=b.name;const meta=document.createElement('div');meta.className='bookmeta';meta.textContent=`${Math.max(1,Math.round(b.text.length/1800))} мин чтения · ${b.bookmarks?.length||0} закладок`;wrap.append(name,meta);el.append(icon,wrap);el.onclick=()=>openBook(b.id);root.append(el)})}
+async function openBook(id){stop(false);const b=books.find(x=>x.id===id);if(!b)return;activeBook=b;chunks=makeChunks(b.text);current=Math.min(b.position||0,Math.max(0,chunks.length-1));$('bookTitle').textContent=b.name;$('bookInfo').textContent=`${b.type} · ${chunks.length} фрагментов`;const preview=chunks.slice(Math.max(0,current-2),Math.min(chunks.length,current+8)).join('\n\n');$('readerText').textContent=preview||'Текст недоступен';$('readerText').className='readertext';$('deleteBook').disabled=false;$('addBookmark').disabled=false;['playBtn','pauseBtn','stopBtn','backBtn','forwardBtn'].forEach(id=>$(id).disabled=false);renderBooks();renderBookmarks();updateProgress();status('Книга готова к чтению.')}
+function renderBookmarks(){const root=$('bookmarkList');root.innerHTML='';const list=activeBook?.bookmarks||[];if(!activeBook){root.textContent='Выбери книгу, чтобы увидеть закладки.';return}if(!list.length){root.textContent='Закладок пока нет.';return}list.forEach((mark,i)=>{const row=document.createElement('div');row.className='bookmark';const label=document.createElement('span');label.textContent=`${i+1}. Фрагмент ${mark+1}`;const btn=document.createElement('button');btn.className='secondary';btn.textContent='Перейти';btn.onclick=()=>jump(mark);row.append(label,btn);root.append(row)})}
+async function persist(){if(!activeBook)return;activeBook.position=current;await dbReq('readwrite','put',activeBook);books=books.map(b=>b.id===activeBook.id?activeBook:b);renderBooks()}
+function updateProgress(){const pct=chunks.length?current/chunks.length:0;$('progress').value=Math.round(pct*1000);$('progressLabel').textContent=Math.round(pct*100)+'%';$('chunkLabel').textContent=`${chunks.length?Math.min(current+1,chunks.length):0} / ${chunks.length}`;if(activeBook){const preview=chunks.slice(Math.max(0,current-2),Math.min(chunks.length,current+8)).join('\n\n');$('readerText').textContent=preview}}
+function getVoice(){const i=Number($('voiceSelect').value);return Number.isInteger(i)?voices[i]:null}
+function refreshVoices(){if(!('speechSynthesis'in window)){ $('voiceSelect').innerHTML='<option>Озвучивание не поддерживается</option>';return}const old=$('voiceSelect').value;voices=speechSynthesis.getVoices();$('voiceSelect').innerHTML='';if(!voices.length){$('voiceSelect').innerHTML='<option value="">Голоса не найдены</option>';return}voices.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${v.name} (${v.lang})${v.default?' — основной':''}`;$('voiceSelect').append(o)});if(old&&Number(old)<voices.length)$('voiceSelect').value=old}
+function sayNext(myToken){if(myToken!==token||!playing||paused)return;if(current>=chunks.length){playing=false;status('Книга закончилась.');persist();return}const u=new SpeechSynthesisUtterance(chunks[current]),v=getVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='ru-RU';u.rate=Number($('rate').value);u.pitch=Number($('pitch').value);u.onstart=()=>{if(myToken===token)status('Идёт воспроизведение…')};u.onend=()=>{if(myToken!==token)return;current++;updateProgress();clearTimeout(saveTimer);saveTimer=setTimeout(persist,250);sayNext(myToken)};u.onerror=e=>{if(myToken!==token||['canceled','interrupted'].includes(e.error))return;playing=false;paused=false;status(`Ошибка голоса: ${e.error}. Попробуй другой голос.`)};speechSynthesis.speak(u)}
+function play(){if(!chunks.length){status('Сначала добавь книгу.');return}if(!('speechSynthesis'in window)){status('В этом браузере нет поддержки озвучивания.');return}if(paused){paused=false;playing=true;speechSynthesis.resume();status('Продолжаю…');return}token++;speechSynthesis.cancel();playing=true;paused=false;sayNext(token)}
+function stop(reset=true){token++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;paused=false;if(reset){current=0;updateProgress();persist();status('Воспроизведение остановлено.')} }
+function jump(index){if(!chunks.length)return;current=Math.max(0,Math.min(chunks.length-1,index));updateProgress();persist();if(playing||paused){token++;speechSynthesis.cancel();paused=false;playing=true;sayNext(token)}else status('Позиция изменена.')}
+$('fileInput').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)addFile(f);e.target.value=''});
+$('playBtn').onclick=play;$('pauseBtn').onclick=()=>{if(playing){speechSynthesis.pause();paused=true;status('Пауза. Нажми «Слушать», чтобы продолжить.')}};$('stopBtn').onclick=()=>stop(true);
+$('progress').addEventListener('change',e=>jump(Math.floor(Number(e.target.value)/1000*chunks.length)));
+$('backBtn').onclick=()=>jump(current-Math.max(1,Math.round(60/10)));$('forwardBtn').onclick=()=>jump(current+Math.max(1,Math.round(60/10)));
+$('addBookmark').onclick=async()=>{if(!activeBook)return;if(!activeBook.bookmarks.includes(current))activeBook.bookmarks.push(current);await persist();renderBookmarks();status('Закладка сохранена.')};
+$('deleteBook').onclick=async()=>{if(!activeBook)return;if(!confirm(`Удалить «${activeBook.name}» из библиотеки?`))return;await dbReq('readwrite','delete',activeBook.id);activeBook=null;chunks=[];books=await dbReq('readonly','getAll');$('bookTitle').textContent='Ничего не выбрано';$('bookInfo').textContent='Загрузи TXT, EPUB или PDF.';$('readerText').textContent='Текст книги появится здесь.';$('readerText').className='empty';$('deleteBook').disabled=true;$('addBookmark').disabled=true;['playBtn','pauseBtn','stopBtn','backBtn','forwardBtn'].forEach(id=>$(id).disabled=true);renderBooks();renderBookmarks();updateProgress();status('Книга удалена.')};
+$('testVoice').onclick=()=>{refreshVoices();if(!voices.length){status('Браузер не предоставил голосов. Проверь настройки озвучивания устройства.');return}token++;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Добро пожаловать в Libria. Это проверка выбранного голоса.');const v=getVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=Number($('rate').value);u.pitch=Number($('pitch').value);speechSynthesis.speak(u);status('Проверяю голос…')};
+$('refreshVoices').onclick=()=>{refreshVoices();status(`Найдено голосов: ${voices.length}`)};
+$('rate').oninput=e=>$('rateLabel').textContent=Number(e.target.value).toFixed(1)+'×';$('pitch').oninput=e=>$('pitchLabel').textContent=Number(e.target.value).toFixed(1);
+$('readTab').onclick=()=>{$('readTab').classList.add('active');$('settingsTab').classList.remove('active');$('readerPane').classList.remove('hidden');$('voicePane').classList.add('hidden')};
+$('settingsTab').onclick=()=>{$('settingsTab').classList.add('active');$('readTab').classList.remove('active');$('voicePane').classList.remove('hidden');$('readerPane').classList.add('hidden')};
+$('settingsBtn').onclick=()=>{$('settingsPanel').hidden=!$('settingsPanel').hidden};
+$('themeSelect').onchange=e=>{const colors={purple:'#a78bfa',blue:'#7dd3fc',rose:'#f9a8d4'};document.documentElement.style.setProperty('--accent',colors[e.target.value])};
+$('fontSize').oninput=e=>{$('fontLabel').textContent=e.target.value+' px';$('readerText').style.fontSize=e.target.value+'px'};
+(async()=>{try{db=await openDB();books=await dbReq('readonly','getAll');renderBooks();refreshVoices();if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,900);status('Библиотека готова. Добавь книгу.')}catch(e){status('Не удалось открыть локальное хранилище. Попробуй открыть файл в Chrome.')}})();
+})();
 </script>
 </body>
 </html>
